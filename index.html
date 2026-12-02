@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little note</title>
+<style>
+* { box-sizing: border-box }
+body { margin:0; min-height:100svh; display:grid; place-items:center; padding:24px; background:#e2e8db; color:#23372d; font:16px system-ui,sans-serif }
+main { width:min(100%,520px) }
+article { border-radius:3px; padding:clamp(24px,6vw,48px); background:#fffaf0; box-shadow:0 10px 28px #293d2520; border-top:8px solid #38634f }
+h1 { font:normal clamp(40px,8vw,64px)/1 Georgia,serif; letter-spacing:-.055em; margin:0 0 26px }
+textarea { width:100%; min-height:198px; padding:0 4px; border:0; resize:vertical; color:inherit; font:21px/33px Georgia,serif; background:repeating-linear-gradient(transparent 0 32px,#d7decf 32px 33px) }
+button { margin-top:20px; border:0; border-radius:22px; padding:12px 22px; background:#31563f; color:white; font:600 16px system-ui; cursor:pointer }
+:focus-visible { outline:3px solid #9a5626; outline-offset:4px }
+p { line-height:1.5; margin:12px 0 0 }
+</style>
+</head>
+<body>
+<main><article><h1>Little note</h1>
+<textarea aria-label="Your note" placeholder="Write a note…">Something made me smile today, and I thought of you.</textarea>
+<button type="button">Share note</button></article>
+<p role="status">Edit the note, then share a copy.</p></main>
+<script>
+const note = document.querySelector('textarea')
+const statusLine = document.querySelector('[role=status]')
+const saved = new URLSearchParams(location.hash.slice(1)).get('note')
+if (saved !== null) note.value = saved
+document.querySelector('button').onclick = async () => {
+  const url = new URL(location.href)
+  url.hash = new URLSearchParams({note: note.value}).toString()
+  try {
+    if (navigator.share) {
+      await navigator.share({title: 'Little note', url: url.href})
+      return
+    }
+    await navigator.clipboard.writeText(url.href)
+    statusLine.textContent = 'Link copied. Paste it into a message.'
+  } catch (error) {
+    if (error.name !== 'AbortError') window.prompt('Copy this link to share your note.', url.href)
+  }
+}
+</script></body></html>
